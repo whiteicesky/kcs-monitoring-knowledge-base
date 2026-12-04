@@ -1,1 +1,32 @@
+name: Синхронизация Issue с BookStack
 
+on:
+  issues:
+    types: [opened, edited, closed]
+
+permissions:
+  contents: read
+  issues: read
+
+concurrency:
+  group: bookstack-issue-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Установить marked
+        run: npm install --no-audit --no-fund
+      - name: Создать или обновить страницу
+        run: node scripts/sync-bookstack.mjs
+        env:
+          BOOKSTACK_URL: ${{ secrets.BOOKSTACK_URL }}
+          BOOKSTACK_TOKEN_ID: ${{ secrets.BOOKSTACK_TOKEN_ID }}
+          BOOKSTACK_TOKEN_SECRET: ${{ secrets.BOOKSTACK_TOKEN_SECRET }}
+          BOOKSTACK_BOOK_ID: ${{ secrets.BOOKSTACK_BOOK_ID }}
+          GITHUB_TOKEN: ${{ github.token }}

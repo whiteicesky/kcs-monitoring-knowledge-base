@@ -1,1 +1,9 @@
-
+{
+  "name": "kcs-monitoring-knowledge-base",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "marked": "15.0.12"
+  }
+}
